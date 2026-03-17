@@ -64,34 +64,31 @@ def eta_bomba(Ql):
     return interp_xy(Qb_ls, eta_p, Ql)/100.0
 
 # ----------- Válvula en tubería de impulsión ----------- #
-# Diámetros comerciales de la válvula (mm): 100, 150, 200, 250, 300
+# Diámetros comerciales de la válvula (mm): 50, 65, 80, 100, 125, 150, 200
 # Grados de apertura: 0 a 90 grados (pasos de 10°)
-# Kv en (m³/h)/(kg/cm²)^0.5 según gráfico del fabricante (lectura estricta)
+# Kv en (m³/h)/(bar^0.5) según tabla del fabricante
 
-VALVE_DIAMETERS = [100, 150, 200, 250, 300]  # mm
+VALVE_DIAMETERS = [50, 65, 80, 100, 125, 150, 200]  # mm
 VALVE_APERTURE_DEG = np.array([0, 10, 20, 30, 40, 50, 60, 70, 80, 90], dtype=float)  # grados
 
-# Tablas Kv para cada diámetro (lectura estricta del gráfico)
-# Cuando la curva sale del gráfico (>500), se pone 500
+# Tablas Kv para cada diámetro — valores de la tabla del fabricante
+# Columnas: 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°, 80°, 90°
 VALVE_KV_TABLES = {
-    # D=100mm (curva azul, la más baja)
-    100: np.array([0, 2, 7, 18, 38, 65, 102, 150, 210, 280], dtype=float),
-    # D=150mm (curva naranja)
-    150: np.array([0, 3, 12, 32, 62, 105, 160, 235, 320, 420], dtype=float),
-    # D=200mm (curva verde)
-    200: np.array([0, 5, 20, 50, 95, 155, 230, 320, 420, 500], dtype=float),
-    # D=250mm (curva amarilla)
-    250: np.array([0, 8, 32, 75, 140, 230, 340, 470, 500, 500], dtype=float),
-    # D=300mm (curva roja, la más alta - sale del gráfico a ~58°)
-    300: np.array([0, 12, 48, 115, 205, 340, 500, 500, 500, 500], dtype=float),
+     50: np.array([  0,   1,   6,  14,  23,  37,  53,  73,  99,  125], dtype=float),
+     65: np.array([  0,   1,  10,  21,  37,  58,  93, 141, 193,  244], dtype=float),
+     80: np.array([  0,   2,  13,  30,  53,  83, 133, 231, 315,  399], dtype=float),
+    100: np.array([  0,   3,  23,  54,  94, 148, 237, 429, 606,  727], dtype=float),
+    125: np.array([  0,   4,  37,  85, 147, 232, 370, 670, 991, 1190], dtype=float),
+    150: np.array([  0,   5,  48, 112, 195, 306, 490, 887,1334, 1600], dtype=float),
+    200: np.array([  0,  10,  88, 208, 364, 588, 935,1610,2458, 2868], dtype=float),
 }
 
 def get_Kv_from_diameter_and_aperture(D_mm, aperture_deg):
     """
     Obtiene el Kv interpolando según el diámetro y grado de apertura.
-    D_mm: Diámetro de la válvula en mm (debe ser uno de los comerciales: 100, 150, 200, 250, 300)
+    D_mm: Diámetro de la válvula en mm (debe ser uno de los comerciales: 50, 65, 80, 100, 125, 150, 200)
     aperture_deg: Grado de apertura (0 a 90 grados)
-    Retorna Kv en (m³/h)/(kg/cm²)^0.5
+    Retorna Kv en (m³/h)/(bar^0.5)
     """
     # Buscar el diámetro más cercano
     D_int = int(round(D_mm))
@@ -107,7 +104,7 @@ def get_Kv_from_diameter_and_aperture(D_mm, aperture_deg):
 def hf_valve_new(Q_lps, s_rel, D_valve_mm, aperture_deg):
     """
     Pérdida en la válvula según la nueva fórmula:
-    hf = (Q²/Kv²) × (10/s)
+    hf = (Q²/Kv²) × (10.197/s)  [Kv en (m³/h)/(bar^0.5), 1 bar = 10.197 m.c.a.]
     Donde Q está en m³/h y Kv viene del gráfico.
     
     Q_lps: Caudal en l/s
@@ -132,8 +129,8 @@ def hf_valve_new(Q_lps, s_rel, D_valve_mm, aperture_deg):
     # Convertir Q de l/s a m³/h
     Q_m3h = (Q_lps / 1000.0) * 3600.0
     
-    # Fórmula: hf = (Q²/Kv²) × (10/s)
-    hf = (Q_m3h**2 / Kv**2) * (10.0 / s_rel)
+    # Fórmula: hf = (Q²/Kv²) × (10.197/s)  [Kv en (m³/h)/(bar^0.5), 1 bar = 10.197 m.c.a.]
+    hf = (Q_m3h**2 / Kv**2) * (10.197 / s_rel)
     return hf
 
 # ============================ GUI ============================ #
@@ -144,7 +141,7 @@ class App(ctk.CTk):
         "nu": 1e-6,
         "D1": 200,  # mm
         "L1": 200,  # m
-        "D2": 150,  # mm (válvula: 100, 150, 200, 250, 300)
+        "D2": 150,  # mm (válvula: 50, 65, 80, 100, 125, 150, 200)
         "L2": 500,  # m
         "eps": 0.01,  # cm
         "open_deg": 90,  # grados (0-90)
@@ -193,6 +190,7 @@ class App(ctk.CTk):
         
         self.res_b_apertura = ctk.StringVar(value="- %")
         self.res_b_kvmax = ctk.StringVar(value="-")
+        self.res_b_hf_valv = ctk.StringVar(value="hf válv: --.- m.c.a.")
         self.res_b_Q = ctk.StringVar(value="--.--")
         self.res_b_H = ctk.StringVar(value="--.--")
         self.res_b_Eta = ctk.StringVar(value="--.-")
@@ -325,7 +323,7 @@ class App(ctk.CTk):
         self.ent_L1, self.sl_L1 = add_entry_slider(controls, "L1", self.L1_var, "m", 10.0, 1000.0, 1.0, "{:.0f}")
         
         # D2 = Diámetro de la válvula (comerciales: 100, 150, 200, 250, 300 mm)
-        self.ent_D2, self.sl_D2 = add_entry_slider(controls, "D2 (válvula)", self.D2_var, "mm", 100.0, 300.0, 50.0, "{:.0f}")
+        self.ent_D2, self.sl_D2 = add_entry_slider(controls, "D2 (válvula)", self.D2_var, "mm", 50.0, 200.0, 5.0, "{:.0f}")
         self.ent_L2, self.sl_L2 = add_entry_slider(controls, "L2", self.L2_var, "m", 10.0, 1500.0, 1.0, "{:.0f}")
         
         self.ent_eps,self.sl_eps= add_entry_slider(controls, "ε (cm)", self.eps_var, "cm", 0.001, 0.10, 0.001, "{:.3f}")
@@ -462,6 +460,7 @@ class App(ctk.CTk):
         inf_valv = ctk.CTkFrame(frm_pf, fg_color="#F1F5F9", corner_radius=6)
         inf_valv.pack(fill="x", padx=15, pady=(0, 15))
         ctk.CTkLabel(inf_valv, textvariable=self.res_b_apertura, font=("Segoe UI", 12)).pack(side="left", padx=10, pady=5)
+        ctk.CTkLabel(inf_valv, textvariable=self.res_b_hf_valv, font=("Segoe UI", 12)).pack(side="left", padx=10, pady=5)
         ctk.CTkLabel(inf_valv, textvariable=self.res_b_kvmax, font=("Segoe UI", 12)).pack(side="right", padx=10, pady=5)
 
         # --- SECCIÓN A: CARACTERÍSTICA INSTALACIÓN ---
@@ -678,6 +677,7 @@ class App(ctk.CTk):
             self.res_b_H.set(f"{Hb0:.2f}") 
             self.res_b_Eta.set("0.0")
             self.res_c_Pabs.set("0.00")
+            self.res_b_hf_valv.set("hf válv: 0.00 m.c.a.")
             self.res_status.set("Estado: Válvula cerrada o resistencia infinita. No hay circulación.")
             
             # Textos panel interactivo
@@ -708,6 +708,7 @@ class App(ctk.CTk):
         self.res_b_H.set(f"{Hpf_base:.2f}")
         self.res_b_Eta.set(f"{etapf_base*100:.1f}")
         self.res_c_Pabs.set(f"{Pabs_kW_base:.2f}")
+        self.res_b_hf_valv.set(f"hf válv: {hf_valve_new(Qpf_base, s, D2_mm, open_deg):.2f} m.c.a.")
         self.res_status.set("Cálculo exitoso. Sistema en equilibrio.")
         
         # Textos panel interactivo ([b] y [c] siempre con valores BASE)
@@ -970,6 +971,7 @@ class App(ctk.CTk):
         self.res_b_H.set("--.--")
         self.res_b_Eta.set("--.-")
         self.res_c_Pabs.set("--.--")
+        self.res_b_hf_valv.set("hf válv: --.- m.c.a.")
         self.res_e_dH0.set("-")
         self.res_e_PB.set("-")
         self.res_status.set("Valores restaurados. Pulsa Calcular.")
