@@ -259,7 +259,7 @@ class App(ctk.CTk):
         ctk.CTkLabel(controls, text="Parámetros", font=self.font_h1).pack(anchor="w", padx=6, pady=(6,2))
 
         # Helper: slider + entry sincronizados con "Snapping"
-        def add_entry_slider(parent, label, var, unit, vmin, vmax, step, fmt):
+        def add_entry_slider(parent, label, var, unit, vmin, vmax, step, fmt, allowed_values=None):
             row = ctk.CTkFrame(parent); row.pack(fill="x", padx=6, pady=(6,0))
             ctk.CTkLabel(row, text=label, font=self.font_body).grid(row=0, column=0, sticky="w")
             ctk.CTkLabel(row, text=unit, font=self.font_body).grid(row=0, column=2, sticky="w", padx=(6,0))
@@ -267,24 +267,45 @@ class App(ctk.CTk):
             sframe = ctk.CTkFrame(parent); sframe.pack(fill="x", padx=6, pady=(2,8))
             sframe.grid_columnconfigure(0, weight=1)
             
+            allowed_vals = None
+            slider_from = vmin
+            slider_to = vmax
             n_steps = int(round((vmax - vmin) / step))
-            
-            slider = ctk.CTkSlider(sframe, from_=vmin, to=vmax, number_of_steps=n_steps)
+            if allowed_values:
+                allowed_vals = sorted(float(v) for v in allowed_values)
+
+            slider = ctk.CTkSlider(sframe, from_=slider_from, to=slider_to, number_of_steps=n_steps)
+
+            def _slider_to_value(slider_pos):
+                if allowed_vals is None:
+                    return float(slider_pos)
+                return min(allowed_vals, key=lambda x: abs(x - float(slider_pos)))
+
+            def _value_to_slider(value):
+                if allowed_vals is None:
+                    return min(max(value, vmin), vmax)
+                snapped = min(allowed_vals, key=lambda x: abs(x - float(value)))
+                return min(max(snapped, vmin), vmax)
             
             try: init = float(str(var.get()).replace(",", "."))
             except: init = vmin
-            slider.set(init)
+            slider.set(_value_to_slider(init))
             slider.grid(row=0, column=0, sticky="ew", padx=(4,6), pady=2)
 
             ent = ctk.CTkEntry(sframe, textvariable=var, width=80, justify="right")
             ent.grid(row=0, column=1, sticky="e")
 
             def on_slide(val):
-                var.set(fmt.format(val))
+                snapped_val = _slider_to_value(val)
+                if abs(float(slider.get()) - snapped_val) > 1e-9:
+                    slider.set(snapped_val)
+                var.set(fmt.format(snapped_val))
                 self._schedule_recalc()
             slider.configure(command=on_slide)
 
             def _snap_to_step(val_in):
+                if allowed_vals is not None:
+                    return min(allowed_vals, key=lambda x: abs(x - val_in))
                 steps_count = round((val_in - vmin) / step)
                 snapped = vmin + steps_count * step
                 return min(max(snapped, vmin), vmax)
@@ -293,7 +314,7 @@ class App(ctk.CTk):
                 txt = str(var.get()).replace(",", ".").strip()
                 try: x = float(txt)
                 except ValueError: return
-                slider.set(min(max(x, vmin), vmax))
+                slider.set(_value_to_slider(x))
                 self._schedule_recalc()
             var.trace_add("write", on_entry_change)
 
@@ -322,8 +343,18 @@ class App(ctk.CTk):
         self.ent_D1, self.sl_D1 = add_entry_slider(controls, "D1 (comercial)", self.D1_var, "mm", 50.0, 400.0, 25.0, "{:.0f}")
         self.ent_L1, self.sl_L1 = add_entry_slider(controls, "L1", self.L1_var, "m", 10.0, 1000.0, 1.0, "{:.0f}")
         
-        # D2 = Diámetro de la válvula (comerciales: 100, 150, 200, 250, 300 mm)
-        self.ent_D2, self.sl_D2 = add_entry_slider(controls, "D2 (válvula)", self.D2_var, "mm", 50.0, 200.0, 5.0, "{:.0f}")
+        # D2 = Diámetro de la válvula (comerciales: 50, 65, 80, 100, 125, 150, 200 mm)
+        self.ent_D2, self.sl_D2 = add_entry_slider(
+            controls,
+            "D2 (válvula)",
+            self.D2_var,
+            "mm",
+            50.0,
+            200.0,
+            5.0,
+            "{:.0f}",
+            allowed_values=VALVE_DIAMETERS,
+        )
         self.ent_L2, self.sl_L2 = add_entry_slider(controls, "L2", self.L2_var, "m", 10.0, 1500.0, 1.0, "{:.0f}")
         
         self.ent_eps,self.sl_eps= add_entry_slider(controls, "ε (cm)", self.eps_var, "cm", 0.001, 0.10, 0.001, "{:.3f}")
