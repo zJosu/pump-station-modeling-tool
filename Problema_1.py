@@ -551,10 +551,8 @@ class App(ctk.CTk):
         ])
 
         # Sección 2: Equipos
-        add_note_section("Bomba y Válvula", [
-            "Bomba centrífuga funcionando a velocidad nominal constante (1490 rpm).",
-            "Válvula de asiento (Globo, Parabolic Plug) modelada según catálogo Fisher/Emerson.",
-            "Valve Sizing: Kv_max fijado internamente en 300 m³/h para garantizar autoridad de control.",
+        add_note_section("Válvula", [
+            "Válvula de mariposa tipo wafer modelada según catálogo Génebre.",            
             "Comportamiento límite: A 0% apertura (cerrada), la resistencia es infinita y el caudal es estrictamente nulo."
         ])
 
