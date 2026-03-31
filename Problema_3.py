@@ -343,9 +343,11 @@ class App(ctk.CTk):
             self.Z_D_fijo = self.Z_D_calculated
             self.btn_phase.configure(text="← Volver a Fase 1 (Rediseñar)")
             self.title_var.set("FASE 2: VERIFICACIÓN OPERACIONAL (Bomba instalada a Z_D fijo)")
-            # Deshabilitar z_m en Fase 2 (no tiene sentido cambiar altura con bomba instalada)
+            # Deshabilitar z_m y NPSH_seg en Fase 2 (no tiene sentido cambiar estos parámetros con bomba instalada)
             if "z_m" in self.controls and "slider" in self.controls["z_m"]:
                 self.controls["z_m"]["slider"].configure(state="disabled")
+            if "NPSH_seg" in self.controls and "slider" in self.controls["NPSH_seg"]:
+                self.controls["NPSH_seg"]["slider"].configure(state="disabled")
         else:
             self.phase = 1
             self.Z_D_fijo = None  # Liberar Z_D al volver a Fase 1
@@ -355,9 +357,11 @@ class App(ctk.CTk):
                 delattr(self, '_badge_fixed_set')  # Reset flag
             self.btn_phase.configure(text="🔨 Instalar Bomba →")
             self.title_var.set("FASE 1: CÁLCULO DE Z_D (Diseño)")
-            # Rehabilitar z_m en Fase 1
+            # Rehabilitar z_m y NPSH_seg en Fase 1
             if "z_m" in self.controls and "slider" in self.controls["z_m"]:
                 self.controls["z_m"]["slider"].configure(state="normal")
+            if "NPSH_seg" in self.controls and "slider" in self.controls["NPSH_seg"]:
+                self.controls["NPSH_seg"]["slider"].configure(state="normal")
         self._recompute()
     
     def _recompute(self):
