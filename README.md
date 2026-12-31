@@ -21,6 +21,10 @@ Aplicación de escritorio interactiva (Python, CustomTkinter y Matplotlib) para 
 
 *Demo del módulo de cavitación (NPSH): con la bomba ya instalada, se sube la temperatura del agua de 12 a 46 °C. La presión de vapor aumenta, el NPSH disponible (verde discontinuo) baja por debajo del requerido (azul) y la aplicación avisa de cavitación; al reducir el caudal vuelve a haber margen.*
 
+
+https://github.com/user-attachments/assets/ccfd8375-78ff-43ac-96f0-f7698aef48bc
+
+
 ## 📸 Capturas
 
 | | |
