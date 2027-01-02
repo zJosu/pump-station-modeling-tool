@@ -44,8 +44,8 @@ https://github.com/user-attachments/assets/da748242-e0b0-4df2-a669-018296cfad42
 Necesitas **Python 3.10 o superior con Tkinter** (incluido en el instalador de python.org; con Homebrew instala además `python-tk`).
 
 ```bash
-git clone https://github.com/zJosu/pump-station-modeling-tool.git
-cd pump-station-modeling-tool
+git clone https://github.com/zJosu/pump-station-simulator.git
+cd pump-station-simulator
 python -m venv .venv
 source .venv/bin/activate   # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -87,8 +87,8 @@ https://github.com/user-attachments/assets/da748242-e0b0-4df2-a669-018296cfad42
 Requires **Python 3.10+ with Tkinter** (bundled with the python.org installer; with Homebrew also install `python-tk`).
 
 ```bash
-git clone https://github.com/zJosu/pump-station-modeling-tool.git
-cd pump-station-modeling-tool
+git clone https://github.com/zJosu/pump-station-simulator.git
+cd pump-station-simulator
 python -m venv .venv
 source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
