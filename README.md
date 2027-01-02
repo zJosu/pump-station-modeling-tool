@@ -17,9 +17,9 @@ Este repositorio contiene el software desarrollado para el Trabajo de Fin de Gra
 
 Aplicación de escritorio interactiva (Python, CustomTkinter y Matplotlib) para estudiar problemas hidráulicos de estaciones de bombeo. Permite ver en tiempo real cómo afectan los cambios de diseño (diámetros, bombas, válvulas, depósitos) al comportamiento de la instalación.
 
-https://github.com/user-attachments/assets/ccfd8375-78ff-43ac-96f0-f7698aef48bc
+https://github.com/user-attachments/assets/da748242-e0b0-4df2-a669-018296cfad42
 
-*Demo (10 s): se cierra la válvula y el punto de funcionamiento se mueve sobre las curvas de la bomba; después, en el módulo de cavitación (NPSH) con la bomba ya instalada, se sube la temperatura del agua de 12 a 46 °C. La presión de vapor aumenta, el NPSH disponible (verde discontinuo) baja por debajo del requerido (azul) y la aplicación avisa de cavitación; al reducir el caudal vuelve a haber margen.*
+*Demo (15 s). Al calentar el agua, el NPSH disponible cae por debajo del requerido y se activa la alarma de cavitación. Al reducir el caudal, el margen vuelve a ser positivo incluso a 46 °C.*
 
 
 ## 📸 Capturas
@@ -61,9 +61,9 @@ Interactive desktop application (Python, CustomTkinter and Matplotlib) to study 
 
 Developed as a Bachelor's Thesis (TFG) at the University of the Basque Country (UPV/EHU). The user interface is in Spanish.
 
-https://github.com/user-attachments/assets/ccfd8375-78ff-43ac-96f0-f7698aef48bc
+https://github.com/user-attachments/assets/da748242-e0b0-4df2-a669-018296cfad42
 
-*Demo (10 s): the valve is closed and the operating point moves along the pump curves; then, in the cavitation (NPSH) module with the pump already installed, the water temperature is raised from 12 to 46 °C. Vapour pressure increases, the available NPSH (dashed green) falls below the required one (blue) and the app raises a cavitation alarm; reducing the flow rate restores the margin.*
+*Demo (15 s). As the water heats up, the available NPSH drops below the required NPSH and triggers a cavitation warning. Reducing the flow rate restores a positive margin even at 46 °C.*
 
 ## 📸 Screenshots
 
